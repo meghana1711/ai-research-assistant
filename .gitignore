@@ -10,12 +10,15 @@ wheels/
 .venv
 # Environment variables
 .env
+.env.example
 
 # Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 
 # macOS
 .DS_Store
@@ -30,3 +33,7 @@ data/raw/*
 # IDE
 .vscode/
 .idea/
+
+# Local application data
+data/*.db
+

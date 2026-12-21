@@ -1,63 +1,87 @@
+from functools import lru_cache
+
+from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import Runnable
 from langchain_ollama import ChatOllama
 
-from ai_research_assistant.config import OLLAMA_MODEL, OLLAMA_BASE_URL
-
-
-llm = ChatOllama(
-    model=OLLAMA_MODEL,
-    base_url=OLLAMA_BASE_URL,
-    temperature=0,
+from ai_research_assistant.core.config import (
+    OLLAMA_BASE_URL,
+    OLLAMA_MODEL,
 )
+
+
+SYSTEM_PROMPT = """
+You are an AI research assistant.
+
+Answer the user's question using ONLY the supplied
+research-paper context.
+
+Rules:
+- Do not use outside knowledge.
+- Do not invent information.
+- If the context is insufficient, say:
+  "The provided research context does not contain enough information to answer this question."
+- Cite supporting context using [1], [2], etc.
+- Prefer concise technical answers.
+- Preserve important numbers, methods, datasets,
+  model names, and findings when relevant.
+- Do not cite sources that do not support the answer.
+"""
 
 
 prompt = ChatPromptTemplate.from_messages(
     [
         (
             "system",
-            """
-You are an AI research assistant.
-
-Answer the question using ONLY the supplied research-paper context.
-
-Rules:
-- Give only the direct answer.
-- Be as short as possible while remaining correct.
-- Do not repeat the question.
-- Do not add explanations unless they are required to answer correctly.
-- If the answer is a name, dataset, method, number, list, or phrase, return only that.
-- For yes/no questions, begin with exactly "Yes" or "No".
-- If the answer truly cannot be found in the supplied context, output exactly:
-  Unanswerable
-- Do not use outside knowledge.
-- Do not guess.
-- Add supporting citation(s) like [1] at the end.
-""",
+            SYSTEM_PROMPT,
         ),
         (
             "human",
             """
-CONTEXT:
+RESEARCH CONTEXT
 
 {context}
 
-QUESTION:
+QUESTION
 
 {question}
 
-ANSWER:
+ANSWER
 """,
         ),
     ]
 )
 
 
-chain = prompt | llm | StrOutputParser()
+@lru_cache(maxsize=1)
+def get_generation_chain() -> Runnable:
+    """
+    Lazily initialize and cache the generation chain.
+
+    The Ollama client and generation chain are created
+    only when answer generation is first requested.
+    """
+
+    llm = ChatOllama(
+        model=OLLAMA_MODEL,
+        base_url=OLLAMA_BASE_URL,
+        temperature=0,
+    )
+
+    return prompt | llm | StrOutputParser()
 
 
-def format_context(documents):
-    context_parts = []
+def format_context(
+    documents: list[Document],
+) -> str:
+    """
+    Convert retrieved documents into numbered
+    context blocks for citation-aware generation.
+    """
+
+    context_parts: list[str] = []
 
     for index, document in enumerate(
         documents,
@@ -65,30 +89,77 @@ def format_context(documents):
     ):
         metadata = document.metadata
 
-        context_parts.append(
-            f"""
-[{index}]
-Paper: {metadata.get("title")}
-Section: {metadata.get("section")}
-Paragraph: {metadata.get("paragraph_index")}
-
-{document.page_content}
-"""
+        file_name = metadata.get(
+            "file_name",
+            metadata.get(
+                "source",
+                "Unknown document",
+            ),
         )
 
-    return "\n".join(context_parts)
+        page_numbers = metadata.get(
+            "page_numbers",
+            [],
+        )
+
+        section = metadata.get("section")
+
+        heading_text = (
+            f"Section: {section}\n"
+            if section
+            else ""
+        )
+
+        page_text = (
+            f"Pages: {page_numbers}\n"
+            if page_numbers
+            else ""
+        )
+
+        context_parts.append(
+            (
+                f"[{index}]\n"
+                f"Document: {file_name}\n"
+                f"{heading_text}"
+                f"{page_text}"
+                f"\n"
+                f"{document.page_content}"
+            )
+        )
+
+    return "\n\n".join(context_parts)
 
 
 def generate_answer(
     question: str,
-    documents,
+    documents: list[Document],
 ) -> str:
+    """
+    Generate an answer using only the supplied
+    research-paper evidence.
+    """
+
+    question = question.strip()
+
+    if not question:
+        raise ValueError(
+            "Question cannot be empty."
+        )
+
+    if not documents:
+        return (
+            "The provided research context does not "
+            "contain enough information to answer "
+            "this question."
+        )
 
     context = format_context(documents)
 
-    return chain.invoke(
+    answer = get_generation_chain().invoke(
         {
             "question": question,
             "context": context,
         }
     )
+
+    return answer.strip()
