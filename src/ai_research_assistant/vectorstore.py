@@ -14,7 +14,6 @@ from ai_research_assistant.core.config import (
 from ai_research_assistant.models.document import (
     DocumentChunk,
 )
-
 from functools import lru_cache
 
 @lru_cache(maxsize=1)

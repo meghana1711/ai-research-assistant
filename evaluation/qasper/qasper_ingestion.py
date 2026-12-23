@@ -13,7 +13,7 @@ QASPER_FILES = {
 
 
 def load_qasper(
-    split="validation",
+    split="test",
     limit=None,
 ):
     local_file = hf_hub_download(

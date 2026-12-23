@@ -1,8 +1,8 @@
-from ai_research_assistant.qasper_ingestion import (
+from evaluation.qasper.qasper_ingestion import (
     load_qasper,
     paper_to_documents,
 )
-from ai_research_assistant.qasper_vectorstore import (
+from evaluation.qasper.qasper_vectorstore import (
     create_qasper_store,
 )
 

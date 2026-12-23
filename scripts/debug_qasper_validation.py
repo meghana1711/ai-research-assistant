@@ -6,8 +6,8 @@ from qdrant_client.models import (
     MatchValue,
 )
 
-from ai_research_assistant.qasper_ingestion import load_qasper
-from ai_research_assistant.qasper_vectorstore import load_qasper_store
+from evaluation.qasper.qasper_ingestion import load_qasper
+from evaluation.qasper.qasper_vectorstore import load_qasper_store
 
 
 def normalize(text: str) -> str:

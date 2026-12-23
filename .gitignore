@@ -10,7 +10,6 @@ wheels/
 .venv
 # Environment variables
 .env
-.env.example
 
 # Python
 __pycache__/
@@ -23,8 +22,14 @@ htmlcov/
 # macOS
 .DS_Store
 
-# Local application data
-data/qdrant/
+# Local vector databases
+data/qdrant*/
+
+# Local SQLite databases
+data/*.db
+
+# Archived implementation
+/src/ai_research_assistant/old/
 
 # User documents / research papers
 data/raw/*
@@ -34,6 +39,4 @@ data/raw/*
 .vscode/
 .idea/
 
-# Local application data
-data/*.db
 

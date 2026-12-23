@@ -5,11 +5,11 @@ from langchain_qdrant import (
     RetrievalMode,
 )
 
-from ai_research_assistant.config import EMBEDDING_MODEL
+from ai_research_assistant.core.config import EMBEDDING_MODEL
 
 
-HYBRID_PATH = "data/qdrant_qasper_validation_hybrid"
-HYBRID_COLLECTION = "qasper_validation_hybrid"
+HYBRID_PATH = "data/qdrant_qasper_test_hybrid"
+HYBRID_COLLECTION = "qasper_test_hybrid"
 
 
 dense_embeddings = HuggingFaceEmbeddings(

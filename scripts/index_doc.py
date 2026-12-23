@@ -1,23 +1,19 @@
-from ai_research_assistant.ingestion import load_document
-from ai_research_assistant.vectorstore import create_vector_store
+from ai_research_assistant.pipeline.ingestion import (
+    ingest_document,
+)
 
 
 FILE_PATH = "data/raw/2005.11401v4.pdf"
 
 
 def main():
+    result = ingest_document(
+        FILE_PATH
+    )
 
-    print("Loading and chunking document...")
-
-    documents = load_document(FILE_PATH)
-
-    print(f"Created {len(documents)} chunks.")
-
-    print("Generating embeddings and indexing in Qdrant...")
-
-    create_vector_store(documents)
-
-    print("Indexing complete.")
+    print(result.model_dump_json(
+        indent=2
+    ))
 
 
 if __name__ == "__main__":

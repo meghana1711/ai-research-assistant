@@ -2,10 +2,9 @@ import json
 import re
 from pathlib import Path
 
-from ai_research_assistant.qasper_ingestion import load_qasper
-from ai_research_assistant.qasper_retrieval import retrieve_qasper_reranked
-from ai_research_assistant.qasper_vectorstore import load_qasper_store
-
+from evaluation.qasper_ingestion import load_qasper
+from evaluation.qasper_retrieval import retrieve_qasper_reranked
+from evaluation.qasper_vectorstore import load_qasper_store
 
 KS = [1, 3, 5, 10]
 

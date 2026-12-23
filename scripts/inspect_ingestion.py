@@ -1,10 +1,10 @@
-from ai_research_assistant.ingestion import load_document
+from src.ai_research_assistant.ingestion.parser import parse_document
 
 
 FILE_PATH = "data/raw/2005.11401v4.pdf"
 
 
-documents = load_document(FILE_PATH)
+documents = parse_document(FILE_PATH)
 
 
 print("=" * 80)

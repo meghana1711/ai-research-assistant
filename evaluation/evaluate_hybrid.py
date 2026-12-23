@@ -2,9 +2,9 @@ import json
 import re
 from pathlib import Path
 
-from ai_research_assistant.qasper_ingestion import load_qasper
-from ai_research_assistant.qasper_hybrid_retrieval import retrieve_qasper_hybrid
-from ai_research_assistant.qasper_hybrid_vectorstore import load_hybrid_store
+from evaluation.qasper_ingestion import load_qasper
+from evaluation.qasper_hybrid_retrieval import retrieve_qasper_hybrid
+from evaluation.qasper_hybrid_vectorstore import load_hybrid_store
 
 
 KS = [1, 3, 5, 10]
