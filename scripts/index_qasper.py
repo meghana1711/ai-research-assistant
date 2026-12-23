@@ -1,8 +1,8 @@
-from ai_research_assistant.qasper_ingestion import (
+from evaluation.qasper.qasper_ingestion import (
     load_qasper,
     paper_to_documents,
 )
-from ai_research_assistant.qasper_vectorstore import (
+from evaluation.qasper.qasper_vectorstore import (
     create_qasper_store,
 )
 
@@ -17,9 +17,7 @@ def main():
     documents = []
 
     for paper in papers:
-        documents.extend(
-            paper_to_documents(paper)
-        )
+        documents.extend(paper_to_documents(paper))
 
     print(f"Validation papers: {len(papers)}")
     print(f"Paragraphs: {len(documents)}")

@@ -3,9 +3,11 @@ from qdrant_client.models import (
     Filter,
     MatchValue,
 )
+
 from ai_research_assistant.reranker import rerank
 
-def retrieve_qasper(
+
+def retrieve_qasper_hybrid(
     question: str,
     paper_id: str,
     store,
@@ -15,9 +17,7 @@ def retrieve_qasper(
         must=[
             FieldCondition(
                 key="metadata.paper_id",
-                match=MatchValue(
-                    value=paper_id
-                ),
+                match=MatchValue(value=paper_id),
             )
         ]
     )
@@ -28,20 +28,22 @@ def retrieve_qasper(
         filter=paper_filter,
     )
 
-def retrieve_qasper_reranked(
+
+def retrieve_qasper_hybrid_reranked(
     question: str,
     paper_id: str,
     store,
     k: int = 10,
 ):
-    # Same 10 dense candidates as the baseline
-    candidates = retrieve_qasper(
+    # First retrieve using hybrid search
+    candidates = retrieve_qasper_hybrid(
         question=question,
         paper_id=paper_id,
         store=store,
         k=k,
     )
 
+    # Then reorder those same candidates
     return rerank(
         question=question,
         documents=candidates,

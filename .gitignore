@@ -16,12 +16,20 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 
 # macOS
 .DS_Store
 
-# Local application data
-data/qdrant/
+# Local vector databases
+data/qdrant*/
+
+# Local SQLite databases
+data/*.db
+
+# Archived implementation
+/src/ai_research_assistant/old/
 
 # User documents / research papers
 data/raw/*
@@ -30,3 +38,5 @@ data/raw/*
 # IDE
 .vscode/
 .idea/
+
+

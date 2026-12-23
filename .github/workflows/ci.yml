@@ -1,0 +1,62 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-checks:
+    name: Python 3.12 quality checks
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    env:
+      RUN_REAL_MODELS: "0"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install project dependencies
+        run: uv sync --locked --dev
+
+      - name: Lint check
+        run: uv run --locked ruff check src tests scripts evaluation
+
+      - name: Formatting check
+        run: uv run --locked ruff format --check src tests scripts evaluation
+
+      - name: Run unit tests
+        run: uv run --locked pytest tests/unit/ -v
+
+      - name: Run integration tests
+        run: uv run --locked pytest tests/integration/ -v

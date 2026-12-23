@@ -6,8 +6,8 @@ from qdrant_client.models import (
     MatchValue,
 )
 
-from ai_research_assistant.qasper_ingestion import load_qasper
-from ai_research_assistant.qasper_vectorstore import load_qasper_store
+from evaluation.qasper.qasper_ingestion import load_qasper
+from evaluation.qasper.qasper_vectorstore import load_qasper_store
 
 
 def normalize(text: str) -> str:
@@ -43,7 +43,6 @@ gold_evidence = set()
 
 for answer in answer_group["answer"]:
     for evidence in answer["evidence"]:
-
         if not evidence:
             continue
 
@@ -83,10 +82,7 @@ print("=" * 80)
 print("Retrieved:", len(unfiltered))
 
 for doc in unfiltered:
-    print(
-        "paper_id:",
-        doc.metadata.get("paper_id")
-    )
+    print("paper_id:", doc.metadata.get("paper_id"))
 
 
 # ----------------------------
@@ -97,9 +93,7 @@ paper_filter = Filter(
     must=[
         FieldCondition(
             key="metadata.paper_id",
-            match=MatchValue(
-                value=paper_id
-            ),
+            match=MatchValue(value=paper_id),
         )
     ]
 )
@@ -118,7 +112,6 @@ print("Retrieved:", len(filtered))
 
 
 for rank, doc in enumerate(filtered, start=1):
-
     paragraph = normalize(
         doc.metadata.get(
             "paragraph_text",
@@ -128,10 +121,6 @@ for rank, doc in enumerate(filtered, start=1):
 
     match = paragraph in gold_evidence
 
-    print(
-        f"\nRank {rank}"
-        f" | paper={doc.metadata.get('paper_id')}"
-        f" | GOLD={match}"
-    )
+    print(f"\nRank {rank} | paper={doc.metadata.get('paper_id')} | GOLD={match}")
 
     print(paragraph[:500])

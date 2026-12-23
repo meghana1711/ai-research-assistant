@@ -2,7 +2,6 @@ from datasets import load_dataset
 from huggingface_hub import hf_hub_download
 from langchain_core.documents import Document
 
-
 QASPER_REVISION = "cc58ffb39db7ff6ce1951e28e029996bf499304e"
 
 QASPER_FILES = {
@@ -13,7 +12,7 @@ QASPER_FILES = {
 
 
 def load_qasper(
-    split="validation",
+    split="test",
     limit=None,
 ):
     local_file = hf_hub_download(
@@ -30,9 +29,7 @@ def load_qasper(
     )
 
     if limit is not None:
-        dataset = dataset.select(
-            range(min(limit, len(dataset)))
-        )
+        dataset = dataset.select(range(min(limit, len(dataset))))
 
     return dataset
 
@@ -53,11 +50,9 @@ def paper_to_documents(paper) -> list[Document]:
     section_paragraphs = full_text["paragraphs"]
 
     for section_index, (section_name, paragraphs) in enumerate(
-        zip(section_names, section_paragraphs)
+        zip(section_names, section_paragraphs, strict=True)
     ):
-
         for paragraph_index, paragraph in enumerate(paragraphs):
-
             if not paragraph.strip():
                 continue
 

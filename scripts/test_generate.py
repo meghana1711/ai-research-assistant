@@ -1,14 +1,14 @@
-from ai_research_assistant.qasper_ingestion import load_qasper
-from ai_research_assistant.qasper_hybrid_vectorstore import (
+from evaluation.qasper.qasper_hybrid_vectorstore import (
     load_hybrid_store,
 )
-from ai_research_assistant.qasper_rag import answer_qasper
+from evaluation.qasper.qasper_ingestion import load_qasper
+from evaluation.qasper.qasper_rag import answer_qasper
 
 
 def main():
 
     papers = load_qasper(
-        split="validation",
+        split="test",
         limit=1,
     )
 

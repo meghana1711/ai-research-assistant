@@ -1,5 +1,5 @@
-from ai_research_assistant.generation import generate_answer
-from ai_research_assistant.qasper_hybrid_retrieval import (
+from evaluation.qasper.generation import generate_answer
+from evaluation.qasper.qasper_hybrid_retrieval import (
     retrieve_qasper_hybrid_reranked,
 )
 
