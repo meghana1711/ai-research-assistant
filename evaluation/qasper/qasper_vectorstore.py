@@ -3,7 +3,6 @@ from langchain_qdrant import QdrantVectorStore, RetrievalMode
 
 from ai_research_assistant.core.config import EMBEDDING_MODEL
 
-
 QASPER_PATH = "data/qdrant_qasper_validation_dense"
 QASPER_COLLECTION = "qasper_validation_dense"
 

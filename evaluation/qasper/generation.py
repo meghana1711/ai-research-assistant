@@ -2,8 +2,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 
-from ai_research_assistant.core.config import OLLAMA_MODEL, OLLAMA_BASE_URL
-
+from ai_research_assistant.core.config import OLLAMA_BASE_URL, OLLAMA_MODEL
 
 llm = ChatOllama(
     model=OLLAMA_MODEL,

@@ -1,4 +1,4 @@
-from uuid import UUID, uuid4
+from uuid import UUID, uuid5
 
 from langchain_core.documents import Document
 
@@ -29,9 +29,7 @@ def extract_page_numbers(
             "prov",
             [],
         ):
-            page_number = provenance.get(
-                "page_no"
-            )
+            page_number = provenance.get("page_no")
 
             if page_number is not None:
                 pages.add(page_number)
@@ -51,7 +49,6 @@ def normalize_chunks(
     chunks: list[DocumentChunk] = []
 
     for index, document in enumerate(documents):
-
         dl_meta = document.metadata.get(
             "dl_meta",
             {},
@@ -62,26 +59,18 @@ def normalize_chunks(
             [],
         )
 
-        section = (
-            headings[-1]
-            if headings
-            else None
-        )
+        section = headings[-1] if headings else None
 
         chunk = DocumentChunk(
-            id=uuid4(),
+            id=uuid5(document_id, str(index)),
             document_id=document_id,
             chunk_index=index,
             text=document.page_content,
-            page_numbers=extract_page_numbers(
-                document
-            ),
+            page_numbers=extract_page_numbers(document),
             section=section,
             headings=headings,
             metadata={
-                "source": document.metadata.get(
-                    "source"
-                ),
+                "source": document.metadata.get("source"),
             },
         )
 

@@ -1,3 +1,4 @@
+from functools import lru_cache
 from pathlib import Path
 
 from docling.chunking import HybridChunker
@@ -15,19 +16,20 @@ from ai_research_assistant.core.config import (
 )
 
 
-hf_tokenizer = AutoTokenizer.from_pretrained(
-    EMBEDDING_MODEL
-)
+@lru_cache(maxsize=1)
+def get_chunker() -> HybridChunker:
 
-tokenizer = HuggingFaceTokenizer(
-    tokenizer=hf_tokenizer,
-    max_tokens=CHUNK_MAX_TOKENS,
-)
+    hf_tokenizer = AutoTokenizer.from_pretrained(EMBEDDING_MODEL)
 
-chunker = HybridChunker(
-    tokenizer=tokenizer,
-    merge_peers=True,
-)
+    tokenizer = HuggingFaceTokenizer(
+        tokenizer=hf_tokenizer,
+        max_tokens=CHUNK_MAX_TOKENS,
+    )
+
+    return HybridChunker(
+        tokenizer=tokenizer,
+        merge_peers=True,
+    )
 
 
 def parse_document(
@@ -46,7 +48,7 @@ def parse_document(
     loader = DoclingLoader(
         file_path=[str(path)],
         export_type=ExportType.DOC_CHUNKS,
-        chunker=chunker,
+        chunker=get_chunker(),
     )
 
     return loader.load()

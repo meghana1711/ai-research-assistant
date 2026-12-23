@@ -1,6 +1,5 @@
 from src.ai_research_assistant.ingestion.parser import parse_document
 
-
 FILE_PATH = "data/raw/2005.11401v4.pdf"
 
 

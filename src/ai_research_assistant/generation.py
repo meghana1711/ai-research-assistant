@@ -11,7 +11,6 @@ from ai_research_assistant.core.config import (
     OLLAMA_MODEL,
 )
 
-
 SYSTEM_PROMPT = """
 You are an AI research assistant.
 
@@ -68,8 +67,10 @@ def get_generation_chain() -> Runnable:
         model=OLLAMA_MODEL,
         base_url=OLLAMA_BASE_URL,
         temperature=0,
+        client_kwargs={
+            "timeout": 120.0,
+        },
     )
-
     return prompt | llm | StrOutputParser()
 
 
@@ -104,27 +105,17 @@ def format_context(
 
         section = metadata.get("section")
 
-        heading_text = (
-            f"Section: {section}\n"
-            if section
-            else ""
-        )
+        heading_text = f"Section: {section}\n" if section else ""
 
-        page_text = (
-            f"Pages: {page_numbers}\n"
-            if page_numbers
-            else ""
-        )
+        page_text = f"Pages: {page_numbers}\n" if page_numbers else ""
 
         context_parts.append(
-            (
-                f"[{index}]\n"
-                f"Document: {file_name}\n"
-                f"{heading_text}"
-                f"{page_text}"
-                f"\n"
-                f"{document.page_content}"
-            )
+            f"[{index}]\n"
+            f"Document: {file_name}\n"
+            f"{heading_text}"
+            f"{page_text}"
+            f"\n"
+            f"{document.page_content}"
         )
 
     return "\n\n".join(context_parts)
@@ -142,9 +133,7 @@ def generate_answer(
     question = question.strip()
 
     if not question:
-        raise ValueError(
-            "Question cannot be empty."
-        )
+        raise ValueError("Question cannot be empty.")
 
     if not documents:
         return (

@@ -1,11 +1,17 @@
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import UUID
 
+from ai_research_assistant.core.config import (
+    DOCUMENT_DB_PATH,
+)
 from ai_research_assistant.models.document import (
     DocumentRecord,
     DocumentStatus,
     PipelineStage,
+    utc_now,
 )
 
 
@@ -21,9 +27,11 @@ class DocumentRepository:
 
     def __init__(
         self,
-        database_path: str | Path = "data/documents.db",
+        database_path: str | Path | None = None,
     ):
-        self.database_path = Path(database_path)
+        self.database_path = Path(
+            database_path if database_path is not None else DOCUMENT_DB_PATH
+        )
 
         self.database_path.parent.mkdir(
             parents=True,
@@ -32,18 +40,25 @@ class DocumentRepository:
 
         self._create_table()
 
-    def _connect(self) -> sqlite3.Connection:
-        """
-        Open a connection to the SQLite database.
-        """
+    @contextmanager
+    def _connect(
+        self,
+    ) -> Iterator[sqlite3.Connection]:
 
         connection = sqlite3.connect(
-            self.database_path
+            self.database_path,
+            timeout=30.0,
+            autocommit=False,
         )
 
         connection.row_factory = sqlite3.Row
 
-        return connection
+        try:
+            with connection:
+                yield connection
+
+        finally:
+            connection.close()
 
     def _create_table(self) -> None:
         """
@@ -174,9 +189,53 @@ class DocumentRepository:
             )
 
             if cursor.rowcount == 0:
-                raise KeyError(
-                    f"Document not found: {document.id}"
-                )
+                raise KeyError(f"Document not found: {document.id}")
+
+    def claim_failed(
+        self,
+        document: DocumentRecord,
+    ) -> bool:
+        """
+        Atomically claim a failed document for retry.
+
+        Only a document currently marked FAILED
+        can transition to PROCESSING through this method.
+        """
+
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """
+                UPDATE documents
+                SET
+                    status = ?,
+                    stage = ?,
+                    file_name = ?,
+                    size_bytes = ?,
+                    parser_version = ?,
+                    chunking_version = ?,
+                    embedding_model = ?,
+                    chunk_count = 0,
+                    error_code = NULL,
+                    error_message = NULL,
+                    updated_at = ?
+                WHERE id = ?
+                AND status = ?
+                """,
+                (
+                    DocumentStatus.PROCESSING.value,
+                    PipelineStage.PARSING.value,
+                    document.file_name,
+                    document.size_bytes,
+                    document.parser_version,
+                    document.chunking_version,
+                    document.embedding_model,
+                    document.updated_at.isoformat(),
+                    str(document.id),
+                    DocumentStatus.FAILED.value,
+                ),
+            )
+
+            return cursor.rowcount == 1
 
     def find_by_hash(
         self,
@@ -241,12 +300,8 @@ class DocumentRepository:
             file_name=row["file_name"],
             media_type=row["media_type"],
             size_bytes=row["size_bytes"],
-            status=DocumentStatus(
-                row["status"]
-            ),
-            stage=PipelineStage(
-                row["stage"]
-            ),
+            status=DocumentStatus(row["status"]),
+            stage=PipelineStage(row["stage"]),
             chunk_count=row["chunk_count"],
             parser_version=row["parser_version"],
             chunking_version=row["chunking_version"],
@@ -256,3 +311,62 @@ class DocumentRepository:
             created_at=row["created_at"],
             updated_at=row["updated_at"],
         )
+
+    def list_ready_ids(self) -> list[UUID]:
+        """
+        Return IDs of successfully indexed documents.
+        """
+
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT id
+                FROM documents
+                WHERE status = ?
+                AND stage = ?
+                AND chunk_count > 0
+                ORDER BY id
+                """,
+                (
+                    DocumentStatus.READY.value,
+                    PipelineStage.COMPLETE.value,
+                ),
+            ).fetchall()
+
+        return [UUID(row["id"]) for row in rows]
+
+    def mark_interrupted(
+        self,
+        document_id: UUID,
+    ) -> bool:
+        """
+        Mark an interrupted ingestion attempt as FAILED.
+
+        Only use after confirming the ingestion process
+        is no longer running.
+        """
+
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """
+                UPDATE documents
+                SET
+                    status = ?,
+                    chunk_count = 0,
+                    error_code = ?,
+                    error_message = ?,
+                    updated_at = ?
+                WHERE id = ?
+                AND status = ?
+                """,
+                (
+                    DocumentStatus.FAILED.value,
+                    "INGESTION_INTERRUPTED",
+                    "Previous ingestion process was interrupted.",
+                    utc_now().isoformat(),
+                    str(document_id),
+                    DocumentStatus.PROCESSING.value,
+                ),
+            )
+
+            return cursor.rowcount == 1

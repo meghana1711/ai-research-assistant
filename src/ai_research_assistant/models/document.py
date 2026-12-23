@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 from uuid import UUID
@@ -8,19 +8,21 @@ from pydantic import (
     Field,
 )
 
+
 def utc_now() -> datetime:
-    return datetime.now(
-        timezone.utc
-    )
+    return datetime.now(UTC)
+
 
 class DocumentStatus(StrEnum):
     """
     Persistent lifecycle state of a document.
     """
+
     UPLOADED = "uploaded"
     PROCESSING = "processing"
     READY = "ready"
     FAILED = "failed"
+
 
 class PipelineStage(StrEnum):
     """
@@ -28,6 +30,7 @@ class PipelineStage(StrEnum):
     Kept separate from DocumentStatus so that we can
     distinguish overall state from processing progress.
     """
+
     UPLOAD = "upload"
     VALIDATION = "validation"
     PARSING = "parsing"
@@ -35,6 +38,7 @@ class PipelineStage(StrEnum):
     EMBEDDING = "embedding"
     INDEXING = "indexing"
     COMPLETE = "complete"
+
 
 class DocumentRecord(BaseModel):
     """
@@ -52,12 +56,8 @@ class DocumentRecord(BaseModel):
     size_bytes: int = Field(
         ge=0,
     )
-    status: DocumentStatus = (
-        DocumentStatus.UPLOADED
-    )
-    stage: PipelineStage = (
-        PipelineStage.UPLOAD
-    )
+    status: DocumentStatus = DocumentStatus.UPLOADED
+    stage: PipelineStage = PipelineStage.UPLOAD
     chunk_count: int = Field(
         default=0,
         ge=0,
@@ -76,6 +76,7 @@ class DocumentRecord(BaseModel):
         default_factory=utc_now,
     )
 
+
 class DocumentChunk(BaseModel):
     """
     Normalized chunk that is independent of Docling
@@ -83,6 +84,7 @@ class DocumentChunk(BaseModel):
     This becomes the contract between ingestion and
     vector storage.
     """
+
     id: UUID
     document_id: UUID
     chunk_index: int = Field(
@@ -111,6 +113,7 @@ class IngestionResult(BaseModel):
     """
     Result returned when document ingestion finishes.
     """
+
     document_id: UUID
     file_name: str
     status: DocumentStatus
@@ -119,11 +122,10 @@ class IngestionResult(BaseModel):
         ge=0,
     )
 
+
 class IngestionFailure(BaseModel):
     document_id: UUID
-    status: DocumentStatus = (
-        DocumentStatus.FAILED
-    )
+    status: DocumentStatus = DocumentStatus.FAILED
     stage: PipelineStage
     error_code: str
     error_message: str

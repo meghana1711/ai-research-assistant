@@ -6,6 +6,7 @@ from qdrant_client.models import (
     Filter,
     MatchAny,
 )
+
 from ai_research_assistant.core.config import (
     RETRIEVAL_FETCH_K,
 )
@@ -29,29 +30,25 @@ def retrieve_candidates(
     question = question.strip()
 
     if not question:
-        raise ValueError(
-            "Question cannot be empty."
-        )
+        raise ValueError("Question cannot be empty.")
 
     if fetch_k <= 0:
-        raise ValueError(
-            "fetch_k must be greater than 0."
-        )
+        raise ValueError("fetch_k must be greater than 0.")
 
     vector_store = load_vector_store()
 
     qdrant_filter = None
 
-    if document_ids:
+    if document_ids is not None and not document_ids:
+        return []
+
+    if document_ids is not None:
         qdrant_filter = Filter(
             must=[
                 FieldCondition(
                     key="metadata.document_id",
                     match=MatchAny(
-                        any=[
-                            str(document_id)
-                            for document_id in document_ids
-                        ]
+                        any=[str(document_id) for document_id in document_ids]
                     ),
                 )
             ]

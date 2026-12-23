@@ -17,23 +17,15 @@ def validate_document(
     path = Path(file_path)
 
     if not path.exists():
-        raise DocumentValidationError(
-            f"Document does not exist: {path}"
-        )
+        raise DocumentValidationError(f"Document does not exist: {path}")
 
     if not path.is_file():
-        raise DocumentValidationError(
-            f"Document path is not a file: {path}"
-        )
+        raise DocumentValidationError(f"Document path is not a file: {path}")
 
     if path.suffix.lower() != ".pdf":
-        raise DocumentValidationError(
-            "Only PDF documents are currently supported."
-        )
+        raise DocumentValidationError("Only PDF documents are currently supported.")
 
     if path.stat().st_size == 0:
-        raise DocumentValidationError(
-            "Document is empty."
-        )
+        raise DocumentValidationError("Document is empty.")
 
     return path

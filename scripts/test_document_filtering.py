@@ -10,14 +10,9 @@ from ai_research_assistant.pipeline import (
     ResearchAssistantPipeline,
 )
 
+PAPER_A = Path("data/raw/2005.11401v4.pdf")
 
-PAPER_A = Path(
-    "data/raw/2005.11401v4.pdf"
-)
-
-PAPER_B = Path(
-    "data/raw/2510.09244v1.pdf"
-)
+PAPER_B = Path("data/raw/2510.09244v1.pdf")
 
 
 def main() -> None:
@@ -25,15 +20,9 @@ def main() -> None:
 
     print("\n--- INGEST PAPER A ---")
 
-    result_a = pipeline.ingest(
-        PAPER_A
-    )
+    result_a = pipeline.ingest(PAPER_A)
 
-    print(
-        result_a.model_dump_json(
-            indent=2
-        )
-    )
+    print(result_a.model_dump_json(indent=2))
 
     if not isinstance(
         result_a,
@@ -44,15 +33,9 @@ def main() -> None:
 
     print("\n--- INGEST PAPER B ---")
 
-    result_b = pipeline.ingest(
-        PAPER_B
-    )
+    result_b = pipeline.ingest(PAPER_B)
 
-    print(
-        result_b.model_dump_json(
-            indent=2
-        )
-    )
+    print(result_b.model_dump_json(indent=2))
 
     if not isinstance(
         result_b,
@@ -64,20 +47,11 @@ def main() -> None:
     print("\n--- QUERY ONLY PAPER A ---")
 
     query_result = pipeline.ask(
-        question=(
-            "What are the two main components "
-            "of the RAG model?"
-        ),
-        document_ids=[
-            result_a.document_id
-        ],
+        question=("What are the two main components of the RAG model?"),
+        document_ids=[result_a.document_id],
     )
 
-    print(
-        query_result.model_dump_json(
-            indent=2
-        )
-    )
+    print(query_result.model_dump_json(indent=2))
 
     if not isinstance(
         query_result,
@@ -97,33 +71,18 @@ def main() -> None:
             source.file_name,
         )
 
-        if (
-            source.document_id
-            != result_a.document_id
-        ):
-            wrong_sources.append(
-                source
-            )
+        if source.document_id != result_a.document_id:
+            wrong_sources.append(source)
 
     if wrong_sources:
-        print(
-            "\n❌ FILTER FAILED"
-        )
+        print("\n❌ FILTER FAILED")
 
-        print(
-            "Some returned sources belong "
-            "to a different document."
-        )
+        print("Some returned sources belong to a different document.")
 
     else:
-        print(
-            "\n✅ FILTER PASSED"
-        )
+        print("\n✅ FILTER PASSED")
 
-        print(
-            "Every returned source belongs "
-            "to Paper A."
-        )
+        print("Every returned source belongs to Paper A.")
 
 
 if __name__ == "__main__":

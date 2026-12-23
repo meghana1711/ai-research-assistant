@@ -1,7 +1,7 @@
-from evaluation.qasper.qasper_ingestion import load_qasper
 from evaluation.qasper.qasper_hybrid_vectorstore import (
     load_hybrid_store,
 )
+from evaluation.qasper.qasper_ingestion import load_qasper
 from evaluation.qasper.qasper_rag import answer_qasper
 
 

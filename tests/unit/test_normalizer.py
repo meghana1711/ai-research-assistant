@@ -31,9 +31,7 @@ def test_extract_page_numbers():
         },
     )
 
-    pages = extract_page_numbers(
-        document
-    )
+    pages = extract_page_numbers(document)
 
     assert pages == [2, 3, 4]
 
@@ -44,9 +42,7 @@ def test_extract_page_numbers_when_missing():
         metadata={},
     )
 
-    pages = extract_page_numbers(
-        document
-    )
+    pages = extract_page_numbers(document)
 
     assert pages == []
 
@@ -64,13 +60,7 @@ def test_normalize_chunks():
                         "Methods",
                         "Training",
                     ],
-                    "doc_items": [
-                        {
-                            "prov": [
-                                {"page_no": 5}
-                            ]
-                        }
-                    ],
+                    "doc_items": [{"prov": [{"page_no": 5}]}],
                 },
             },
         ),
@@ -79,16 +69,8 @@ def test_normalize_chunks():
             metadata={
                 "source": "paper.pdf",
                 "dl_meta": {
-                    "headings": [
-                        "Results"
-                    ],
-                    "doc_items": [
-                        {
-                            "prov": [
-                                {"page_no": 7}
-                            ]
-                        }
-                    ],
+                    "headings": ["Results"],
+                    "doc_items": [{"prov": [{"page_no": 7}]}],
                 },
             },
         ),

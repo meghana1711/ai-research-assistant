@@ -12,10 +12,7 @@ def test_same_content_has_same_hash(
     first.write_bytes(b"same content")
     second.write_bytes(b"same content")
 
-    assert (
-        calculate_file_hash(first)
-        == calculate_file_hash(second)
-    )
+    assert calculate_file_hash(first) == calculate_file_hash(second)
 
 
 def test_different_content_has_different_hash(
@@ -27,7 +24,4 @@ def test_different_content_has_different_hash(
     first.write_bytes(b"paper one")
     second.write_bytes(b"paper two")
 
-    assert (
-        calculate_file_hash(first)
-        != calculate_file_hash(second)
-    )
+    assert calculate_file_hash(first) != calculate_file_hash(second)

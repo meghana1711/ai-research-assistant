@@ -7,7 +7,6 @@ from langchain_qdrant import (
 
 from ai_research_assistant.core.config import EMBEDDING_MODEL
 
-
 HYBRID_PATH = "data/qdrant_qasper_test_hybrid"
 HYBRID_COLLECTION = "qasper_test_hybrid"
 
@@ -17,9 +16,7 @@ dense_embeddings = HuggingFaceEmbeddings(
     encode_kwargs={"normalize_embeddings": True},
 )
 
-sparse_embeddings = FastEmbedSparse(
-    model_name="Qdrant/bm25"
-)
+sparse_embeddings = FastEmbedSparse(model_name="Qdrant/bm25")
 
 
 def create_hybrid_store(documents):

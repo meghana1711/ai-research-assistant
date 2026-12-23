@@ -1,4 +1,5 @@
 import os
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -41,10 +42,16 @@ RERANKER_MODEL = os.getenv(
     "cross-encoder/ms-marco-MiniLM-L-6-v2",
 )
 
-RETRIEVAL_FETCH_K = int(
-    os.getenv("RETRIEVAL_FETCH_K", "10")
+RETRIEVAL_FETCH_K = int(os.getenv("RETRIEVAL_FETCH_K", "10"))
+
+RETRIEVAL_TOP_K = int(os.getenv("RETRIEVAL_TOP_K", "5"))
+
+DOCUMENT_DB_PATH = os.getenv(
+    "DOCUMENT_DB_PATH",
+    "data/documents.db",
 )
 
-RETRIEVAL_TOP_K = int(
-    os.getenv("RETRIEVAL_TOP_K", "5")
-)
+LOG_LEVEL = os.getenv(
+    "LOG_LEVEL",
+    "INFO",
+).upper()

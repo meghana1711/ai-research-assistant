@@ -3,7 +3,9 @@ from qdrant_client.models import (
     Filter,
     MatchValue,
 )
+
 from ai_research_assistant.reranker import rerank
+
 
 def retrieve_qasper(
     question: str,
@@ -15,9 +17,7 @@ def retrieve_qasper(
         must=[
             FieldCondition(
                 key="metadata.paper_id",
-                match=MatchValue(
-                    value=paper_id
-                ),
+                match=MatchValue(value=paper_id),
             )
         ]
     )
@@ -27,6 +27,7 @@ def retrieve_qasper(
         k=k,
         filter=paper_filter,
     )
+
 
 def retrieve_qasper_reranked(
     question: str,

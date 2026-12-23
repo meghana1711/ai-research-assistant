@@ -3,14 +3,9 @@ from pathlib import Path
 
 from evaluation.qasper_ingestion import load_qasper
 
+INPUT_FILE = Path("evaluation/results/generation_valid.json")
 
-INPUT_FILE = Path(
-    "evaluation/results/generation_valid.json"
-)
-
-OUTPUT_FILE = Path(
-    "evaluation/results/generation_valid_text_only.json"
-)
+OUTPUT_FILE = Path("evaluation/results/generation_valid_text_only.json")
 
 
 def requires_figure_or_table(answer_group) -> bool:
@@ -22,7 +17,6 @@ def requires_figure_or_table(answer_group) -> bool:
     """
 
     for annotation in answer_group["answer"]:
-
         answer = annotation
 
         # Unanswerable questions have no required evidence.
@@ -51,7 +45,7 @@ def main():
     # Load our already-generated 1005 predictions
     # --------------------------------------------------
 
-    with open(INPUT_FILE, "r", encoding="utf-8") as f:
+    with open(INPUT_FILE, encoding="utf-8") as f:
         generated = json.load(f)
 
     prediction_lookup = {
@@ -73,15 +67,14 @@ def main():
     # --------------------------------------------------
 
     for paper in papers:
-
         questions = paper["qas"]["question"]
         answer_groups = paper["qas"]["answers"]
 
         for question, answer_group in zip(
             questions,
             answer_groups,
+            strict=True,
         ):
-
             total_questions += 1
 
             # Exclude questions requiring figure/table evidence.
@@ -107,10 +100,7 @@ def main():
     # --------------------------------------------------
 
     if kept_results:
-        answer_f1 = sum(
-            result["f1"]
-            for result in kept_results
-        ) / len(kept_results)
+        answer_f1 = sum(result["f1"] for result in kept_results) / len(kept_results)
     else:
         answer_f1 = 0.0
 
@@ -123,22 +113,10 @@ def main():
     print("=" * 70)
 
     print(f"Total validation questions: {total_questions}")
-    print(
-        f"Excluded figure/table questions: "
-        f"{excluded_multimodal}"
-    )
-    print(
-        f"Text-only questions evaluated: "
-        f"{len(kept_results)}"
-    )
-    print(
-        f"Missing predictions: "
-        f"{missing_predictions}"
-    )
-    print(
-        f"Text-only Answer F1: "
-        f"{answer_f1:.4f}"
-    )
+    print(f"Excluded figure/table questions: {excluded_multimodal}")
+    print(f"Text-only questions evaluated: {len(kept_results)}")
+    print(f"Missing predictions: {missing_predictions}")
+    print(f"Text-only Answer F1: {answer_f1:.4f}")
 
     # --------------------------------------------------
     # Save
@@ -154,7 +132,6 @@ def main():
         "w",
         encoding="utf-8",
     ) as f:
-
         json.dump(
             {
                 "split": "validation",
@@ -166,16 +143,11 @@ def main():
                     "retrieval",
                     "hybrid_plus_reranker",
                 ),
-                "total_questions":
-                    total_questions,
-                "excluded_figure_table":
-                    excluded_multimodal,
-                "evaluated_questions":
-                    len(kept_results),
-                "answer_f1":
-                    answer_f1,
-                "results":
-                    kept_results,
+                "total_questions": total_questions,
+                "excluded_figure_table": excluded_multimodal,
+                "evaluated_questions": len(kept_results),
+                "answer_f1": answer_f1,
+                "results": kept_results,
             },
             f,
             indent=2,

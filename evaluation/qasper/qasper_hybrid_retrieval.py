@@ -17,9 +17,7 @@ def retrieve_qasper_hybrid(
         must=[
             FieldCondition(
                 key="metadata.paper_id",
-                match=MatchValue(
-                    value=paper_id
-                ),
+                match=MatchValue(value=paper_id),
             )
         ]
     )

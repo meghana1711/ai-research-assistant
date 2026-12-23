@@ -1,6 +1,10 @@
 from pathlib import Path
 from uuid import UUID
 
+from ai_research_assistant.core.config import (
+    RETRIEVAL_FETCH_K,
+    RETRIEVAL_TOP_K,
+)
 from ai_research_assistant.models.document import (
     IngestionFailure,
     IngestionResult,
@@ -15,21 +19,19 @@ from ai_research_assistant.pipeline.ingestion import (
 from ai_research_assistant.pipeline.query import (
     answer_question,
 )
-from ai_research_assistant.core.config import (
-    RETRIEVAL_FETCH_K,
-    RETRIEVAL_TOP_K,
-)
 
 
 class ResearchAssistantPipeline:
-
     def ingest(
         self,
         file_path: str | Path,
+        *,
+        retry_failed: bool = False,
     ) -> IngestionResult | IngestionFailure:
 
         return ingest_document(
             file_path=file_path,
+            retry_failed=retry_failed,
         )
 
     def ask(
